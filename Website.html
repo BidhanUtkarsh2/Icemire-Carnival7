@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icemire - Christmas Gaming Carnival</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0E2148;
+            --purple: #483AA0;
+            --lavender: #7965C1;
+            --gold: #E3D095;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            background: var(--navy);
+            color: #fff;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        .fluid-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, var(--navy), var(--purple), #1a2f5c, var(--lavender));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--navy) 0%, #1a2f5c 50%, var(--purple) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #loading-screen.fadeout {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .logo-container {
+            text-align: center;
+            z-index: 10;
+            animation: logoEntrance 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes logoEntrance {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-text {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2rem, 8vw, 7rem);
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: clamp(5px, 2vw, 20px);
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff 0%, var(--gold) 50%, var(--lavender) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-subtitle {
+            font-size: 0.95rem;
+            letter-spacing: 6px;
+            color: var(--gold);
+            opacity: 0.8;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+
+        #home-screen {
+            display: none;
+        }
+
+        #home-screen.active {
+            display: block;
+            animation: fadeInUp 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: linear-gradient(180deg, var(--navy) 0%, #162847 100%);
+            overflow: hidden;
+            padding: 40px 20px;
+        }
+
+        .hero-bg-gradient {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--purple) 0%, transparent 70%);
+            opacity: 0.15;
+            animation: pulseGlow 8s ease-in-out infinite;
+            border-radius: 50%;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.15; }
+            50% { transform: scale(1.2); opacity: 0.25; }
+        }
+
+        .hero-content {
+            z-index: 10;
+            text-align: center;
+            max-width: 100%;
+            width: 100%;
+        }
+
+        .hero-title {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2.5rem, 7vw, 5.5rem);
+            font-weight: 700;
+            margin-bottom: 30px;
+            letter-spacing: clamp(4px, 1.5vw, 8px);
+            background: linear-gradient(135deg, #fff 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .hero-description {
+            font-size: clamp(1rem, 2.5vw, 1.15rem);
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 40px;
+            line-height: 1.8;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            opacity: 0;
+            animation: fadeInButtons 1s cubic-bezier(0.4, 0, 0.2, 1) 0.5s forwards;
+            flex-wrap: wrap;
+        }
+
+        @keyframes fadeInButtons {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-custom {
+            padding: clamp(12px, 3vw, 18px) clamp(20px, 4vw, 45px);
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+            border-radius: 2px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--purple) 0%, var(--lavender) 100%);
+            color: #fff;
+            box-shadow: 0 10px 40px rgba(72, 58, 160, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(72, 58, 160, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(227, 208, 149, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .devices-section {
+            min-height: auto;
+            padding: clamp(40px, 8vw, 120px) clamp(15px, 4vw, 40px);
+            background: linear-gradient(180deg, #162847 0%, var(--navy) 100%);
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: clamp(40px, 8vw, 100px);
+            opacity: 0;
+            animation: fadeInUp 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .section-title {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+            color: #fff;
+        }
+
+        .section-subtitle {
+            font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .devices-grid {
+            display: grid;
+            gap: clamp(30px, 5vw, 60px);
+            grid-template-columns: 1fr;
+        }
+
+        .device-card {
+            background: linear-gradient(135deg, rgba(72, 58, 160, 0.1) 0%, rgba(121, 101, 193, 0.05) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: clamp(30px, 5vw, 60px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            animation: fadeInDevice 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .device-card:nth-child(1) { animation-delay: 0.1s; }
+        .device-card:nth-child(2) { animation-delay: 0.2s; }
+        .device-card:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeInDevice {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .device-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(227, 208, 149, 0.3);
+            background: linear-gradient(135deg, rgba(72, 58, 160, 0.15) 0%, rgba(121, 101, 193, 0.08) 100%);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .device-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .device-name {
+            font-size: clamp(1.3rem, 3vw, 2rem);
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .specs-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .spec-item {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .spec-item::before {
+            content: '';
+            width: 4px;
+            height: 4px;
+            background: var(--gold);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .games-section {
+            margin-top: 30px;
+        }
+
+        .games-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--gold);
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .games-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .game-tag {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .game-tag:hover {
+            background: rgba(227, 208, 149, 0.1);
+            border-color: var(--gold);
+            transform: translateX(5px);
+        }
+
+        .final-cta {
+            padding: clamp(40px, 8vw, 120px) clamp(15px, 4vw, 40px);
+            text-align: center;
+            background: linear-gradient(180deg, var(--navy) 0%, #0a1730 100%);
+        }
+
+        .final-cta-title {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 30px;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #fff 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .final-cta-text {
+            font-size: clamp(1rem, 2vw, 1.1rem);
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        #register-screen {
+            opacity: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--navy) 0%, #0a1730 100%);
+            padding: clamp(40px, 5vw, 80px) clamp(15px, 4vw, 30px);
+            position: fixed;
+            display: none;
+            width: 100%;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        #register-screen.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .register-container {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .register-header {
+            margin-bottom: 40px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            text-decoration: none;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            font-weight: 500;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .back-link:hover {
+            color: var(--gold);
+            transform: translateX(-5px);
+        }
+
+        .register-title {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 4px;
+            color: #fff;
+        }
+
+        .register-subtitle {
+            font-size: clamp(0.95rem, 2vw, 1.05rem);
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            font-weight: 300;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--lavender);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(121, 101, 193, 0.1);
+        }
+
+        .form-select option {
+            background: var(--navy);
+            color: #fff;
+        }
+
+        .games-selection-section {
+            margin-top: 40px;
+        }
+
+        .games-selection-header {
+            margin-bottom: 25px;
+        }
+
+        .games-selection-title {
+            font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .selection-counter {
+            font-size: 0.9rem;
+            color: var(--gold);
+            letter-spacing: 0.5px;
+        }
+
+        .games-grid-register {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .game-poster {
+            position: relative;
+            aspect-ratio: 3/4;
+            background: linear-gradient(135deg, rgba(72, 58, 160, 0.2) 0%, rgba(121, 101, 193, 0.1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .game-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            filter: brightness(0.75) contrast(1.1);
+        }
+
+        .game-poster::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 100%);
+            opacity: 1;
+        }
+
+        .game-poster:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-poster.selected {
+            border-color: var(--gold);
+            background: linear-gradient(135deg, rgba(227, 208, 149, 0.15) 0%, rgba(121, 101, 193, 0.1) 100%);
+            box-shadow: 0 0 30px rgba(227, 208, 149, 0.2);
+        }
+
+        .game-poster-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-poster-title {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 500;
+            line-height: 1.3;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .game-poster:hover .game-poster-title {
+            opacity: 1;
+        }
+
+        .game-devices-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(14, 33, 72, 0.98);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            letter-spacing: 0.5px;
+            font-weight: 300;
+        }
+
+        .game-poster:hover .game-devices-tooltip {
+            opacity: 1;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--purple) 0%, var(--lavender) 100%);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(72, 58, 160, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #thank-you-screen {
+            opacity: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--navy) 0%, #0a1730 100%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(30px, 5vw, 40px) clamp(15px, 4vw, 30px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        #thank-you-screen.active {
+            display: flex;
+            opacity: 1;
+            animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .thank-you-content {
+            text-align: center;
+            max-width: 600px;
+            z-index: 10;
+            animation: scaleIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+        }
+
+        @keyframes scaleIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .thank-you-icon {
+            font-size: clamp(3rem, 10vw, 5rem);
+            margin-bottom: 30px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .thank-you-title {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #fff 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
+            opacity: 0;
+        }
+
+        .thank-you-message {
+            font-size: clamp(1rem, 2.5vw, 1.15rem);
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 40px;
+            line-height: 1.8;
+            font-weight: 300;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+            opacity: 0;
+        }
+
+        .thank-you-games {
+            background: linear-gradient(135deg, rgba(72, 58, 160, 0.15) 0%, rgba(121, 101, 193, 0.08) 100%);
+            border: 1px solid rgba(227, 208, 149, 0.2);
+            border-radius: 8px;
+            padding: clamp(20px, 5vw, 40px);
+            margin-bottom: 40px;
+            text-align: left;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+            opacity: 0;
+        }
+
+        .thank-you-games-title {
+            font-size: 0.95rem;
+            color: var(--gold);
+            font-weight: 600;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .thank-you-games-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .thank-you-games-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .thank-you-games-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .thank-you-games-list::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 3px;
+        }
+
+        .thank-you-games-list::-webkit-scrollbar-thumb:hover {
+            background: var(--lavender);
+        }
+
+        .thank-you-game-item {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .thank-you-game-item::before {
+            content: '▸';
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .developer-section {
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
+            opacity: 0;
+            margin-bottom: 30px;
+        }
+
+        .developer-credit {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .ai-highlight {
+            color: var(--gold);
+            font-weight: 500;
+        }
+
+        .developer-subtitle {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+
+        .home-btn {
+            padding: 12px 30px;
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+            font-weight: 500;
+            background: linear-gradient(135deg, var(--purple) 0%, var(--lavender) 100%);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+            border-radius: 2px;
+        }
+
+        .home-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(72, 58, 160, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .games-grid-register {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .thank-you-games-list {
+                grid-template-columns: repeat(2, 1fr);
+                max-height: 250px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .games-list {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+
+            .games-grid-register {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .thank-you-games-list {
+                grid-template-columns: 1fr;
+                max-height: 250px;
+            }
+
+            .device-card {
+                padding: 20px 15px;
+            }
+
+            .hero-section {
+                padding: 20px 15px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+                width: 100%;
+            }
+
+            .btn-custom {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .hero-bg-gradient {
+                width: 300px;
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #register-screen {
+                padding: 30px 15px;
+            }
+
+            .register-container {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fluid-background"></div>
+
+    <div id="loading-screen">
+        <div class="logo-container">
+            <div class="logo-text">ICEMIRE</div>
+            <div class="logo-subtitle">Gaming Carnival</div>
+        </div>
+    </div>
+
+    <div id="home-screen">
+        <section class="hero-section">
+            <div class="hero-bg-gradient"></div>
+            <div class="hero-content">
+                <h1 class="hero-title">ICEMIRE</h1>
+                <p class="hero-description">
+                    Experience the ultimate Christmas gaming carnival. Premium devices, endless possibilities.
+                </p>
+                <div class="cta-buttons">
+                    <button class="btn-custom btn-primary" onclick="exploreDevices()">Explore Our Tech</button>
+                    <button class="btn-custom btn-secondary" onclick="navigateToRegister()">Register Now</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="devices-section" id="devices-section">
+            <div class="section-header">
+                <h2 class="section-title">Our Gaming Arsenal</h2>
+                <p class="section-subtitle">Cutting-edge hardware for the ultimate gaming experience</p>
+            </div>
+            <div class="devices-grid" id="devices-grid"></div>
+        </section>
+
+        <section class="final-cta">
+            <h2 class="final-cta-title">Ready to Play?</h2>
+            <p class="final-cta-text">Register now to secure your spot at the carnival</p>
+            <button class="btn-custom btn-primary" onclick="navigateToRegister()">Register Now</button>
+        </section>
+    </div>
+
+    <div id="register-screen">
+        <div class="register-container">
+            <div class="register-header">
+                <a class="back-link" onclick="navigateToHome()">← Back to Home</a>
+                <h1 class="register-title">Register</h1>
+                <p class="register-subtitle">Join the ultimate gaming experience</p>
+            </div>
+
+            <form id="registration-form">
+                <div class="form-section">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-input" id="name" required>
+                </div>
+
+                <div class="form-section">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="email" required 
+                           pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                           title="Please enter a valid email address">
+                    <div id="email-error" class="error-message" style="color: #ff6b6b; display: none;"></div>
+                </div>
+
+                <div class="form-section">
+                    <label class="form-label">Grade</label>
+                    <select class="form-select" id="grade" required>
+                        <option value="">Select your grade</option>
+                        <option value="Primary 1">Primary 1</option>
+                        <option value="Primary 2">Primary 2</option>
+                        <option value="Primary 3">Primary 3</option>
+                        <option value="Primary 4">Primary 4</option>
+                        <option value="Primary 5">Primary 5</option>
+                        <option value="Primary 6">Primary 6</option>
+                        <option value="Secondary 1">Secondary 1</option>
+                        <option value="Secondary 2">Secondary 2</option>
+                        <option value="Secondary 3">Secondary 3</option>
+                        <option value="Secondary 4">Secondary 4</option>
+                        <option value="Secondary 5">Secondary 5</option>
+                        <option value="Lower 6">Lower 6</option>
+                        <option value="Upper 6">Upper 6</option>
+                    </select>
+                </div>
+
+                <div class="games-selection-section">
+                    <div class="games-selection-header">
+                        <h3 class="games-selection-title">Select Games (Maximum 5)</h3>
+                        <div class="selection-counter">Selected: <span id="game-count">0</span>/5</div>
+                    </div>
+                    <div class="games-grid-register" id="games-grid-register"></div>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Registration</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="thank-you-screen">
+        <div class="thank-you-content">
+            <h1 class="thank-you-title">Thank You!</h1>
+            <p class="thank-you-message">
+                Your registration has been successfully submitted. Get ready for an amazing gaming experience at Icemire!
+            </p>
+            <div class="thank-you-games">
+                <div class="thank-you-games-title">Your Selected Games:</div>
+                <div class="thank-you-games-list" id="thank-you-games-list"></div>
+            </div>
+            <div class="developer-section">
+                <div class="developer-credit" id="developer-text">Developed by Utkarsh Chander Bidhan</div>
+                <div class="developer-subtitle" id="developer-subtitle"></div>
+            </div>
+            <button class="home-btn" onclick="backToHome()">Return to Home</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const devices = [
+            {
+                name: "Dell Alienware Aurora 16",
+                image: "device1-alienware.jpg",
+                specs: {
+                    processor: "Intel Core Ultra 7",
+                    ram: "32 GB",
+                    gpu: "Nvidia RTX 5050 8 GB VRAM"
+                },
+                games: ["Forza Horizon 5", "Fortnite", "Grand Theft Auto 5", "Street Fighter 6", "God of War Ragnarok", "Black Myth Wukong", "Rust"]
+            },
+            {
+                name: "Infinix GT Book",
+                image: "device2-infinix.jpg",
+                specs: {
+                    processor: "Intel Core i9",
+                    ram: "32GB",
+                    gpu: "Nvidia RTX 4060 8GB VRAM"
+                },
+                games: ["Aimlabs", "Apex Legends", "Counterstrike 2", "Marvel Rivals", "Rust", "Assetto Corsa", "Minecraft", "Among Us", "Rocket League"]
+            },
+            {
+                name: "ASUS ROG STRIX G SERIES",
+                image: "device3-asus-strix.jpg",
+                specs: {
+                    processor: "Intel Core i9",
+                    ram: "16GB",
+                    gpu: "Nvidia RTX 4060 8 GB VRAM"
+                },
+                games: ["Grand Theft Auto 5", "Forza Horizon 5", "Black Myth Wukong", "Batman Arkham Knight", "Red Dead Redemption 2", "Fortnite", "Fall Guys", "Grand Theft Auto San Andreas"]
+            },
+            {
+                name: "Asus ROG Ally X",
+                image: "device4-rog-ally.jpg",
+                specs: {
+                    processor: "AMD Ryzen Z1 Extreme",
+                    ram: "16GB DDR4",
+                    gpu: "Integrated Graphics"
+                },
+                games: ["Forza Horizon 5", "Beach Buggy Racing", "Fortnite", "Red Dead Redemption 2", "Black Myth Wukong", "Rust", "Arena Breakout"]
+            }
+        ];
+
+        const gameImages = {
+            "Forza Horizon 5": "game-forza-horizon-5.jpg",
+            "Fortnite": "game-fortnite.jpg",
+            "Grand Theft Auto 5": "game-gta5.jpg",
+            "Street Fighter 6": "game-street-fighter-6.jpg",
+            "God of War Ragnarok": "game-god-of-war.jpg",
+            "Black Myth Wukong": "game-black-myth-wukong.jpg",
+            "Rust": "game-rust.jpg",
+            "Aimlabs": "game-aimlabs.jpg",
+            "Apex Legends": "game-apex-legends.jpg",
+            "Counterstrike 2": "game-cs2.jpg",
+            "Marvel Rivals": "game-marvel-rivals.jpg",
+            "Assetto Corsa": "game-assetto-corsa.jpg",
+            "Minecraft": "game-minecraft.jpg",
+            "Among Us": "game-among-us.jpg",
+            "Rocket League": "game-rocket-league.jpg",
+            "Batman Arkham Knight": "game-batman-arkham.jpg",
+            "Red Dead Redemption 2": "game-rdr2.jpg",
+            "Fall Guys": "game-fall-guys.jpg",
+            "Grand Theft Auto San Andreas": "game-gta-san-andreas.jpg",
+            "Beach Buggy Racing": "game-beach-buggy.jpg",
+            "Arena Breakout": "game-arena-breakout.jpg"
+        };
+
+        const allGames = [...new Set(devices.flatMap(d => d.games))].sort();
+
+        const gameDevices = {};
+        allGames.forEach(game => {
+            gameDevices[game] = devices
+                .map((d, i) => d.games.includes(game) ? `Device ${i + 1}` : null)
+                .filter(d => d !== null);
+        });
+
+        let selectedGames = [];
+
+        // Ensure page starts at top
+        window.scrollTo(0, 0);
+        if (window.history.scrollRestoration) {
+            window.history.scrollRestoration = 'manual';
+        }
+
+        // Show home screen after a short delay
+        setTimeout(() => {
+            document.getElementById('loading-screen').classList.add('fadeout');
+            setTimeout(() => {
+                document.getElementById('home-screen').classList.add('active');
+                populateDevices();
+                populateGamePosters();
+                window.scrollTo(0, 0);
+            }, 600);
+        }, 1500);
+
+        function populateDevices() {
+            const container = document.getElementById('devices-grid');
+            
+            devices.forEach((device, index) => {
+                const card = document.createElement('div');
+                card.className = 'device-card';
+                
+                card.innerHTML = `
+                    <div class="device-header">
+                        <div class="device-info">
+                            <div class="device-number">DEVICE ${String(index + 1).padStart(2, '0')}</div>
+                            <h3 class="device-name">${device.name}</h3>
+                            <div class="specs-grid">
+                                <div class="spec-item">${device.specs.processor}</div>
+                                <div class="spec-item">${device.specs.ram} RAM</div>
+                                <div class="spec-item">${device.specs.gpu}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="games-section">
+                        <h4 class="games-title">Available Games</h4>
+                        <div class="games-list">
+                            ${device.games.map(game => `<div class="game-tag">${game}</div>`).join('')}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function populateGamePosters() {
+            const container = document.getElementById('games-grid-register');
+            allGames.forEach(game => {
+                const poster = document.createElement('div');
+                poster.className = 'game-poster';
+                poster.onclick = () => toggleGameSelection(game, poster);
+
+                const imageFile = gameImages[game] || 'game-placeholder.jpg';
+
+                poster.innerHTML = `
+                    <img src="${imageFile}" alt="${game}" onerror="this.style.display='none';">
+                    <div class="game-poster-content">
+                        <div class="game-poster-title">${game}</div>
+                    </div>
+                    <div class="game-devices-tooltip">
+                        Available on: ${gameDevices[game].join(', ')}
+                    </div>
+                `;
+                container.appendChild(poster);
+            });
+        }
+
+        function toggleGameSelection(game, element) {
+            if (selectedGames.includes(game)) {
+                selectedGames = selectedGames.filter(g => g !== game);
+                element.classList.remove('selected');
+            } else if (selectedGames.length < 5) {
+                selectedGames.push(game);
+                element.classList.add('selected');
+            }
+            document.getElementById('game-count').textContent = selectedGames.length;
+        }
+
+        function exploreDevices() {
+            document.getElementById('devices-section').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        function navigateToRegister() {
+            window.scrollTo(0, 0);
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('register-screen').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('register-screen').classList.add('active');
+                window.scrollTo(0, 0);
+            }, 10);
+        }
+
+        function navigateToHome() {
+            window.scrollTo(0, 0);
+            document.getElementById('register-screen').style.display = 'none';
+            document.getElementById('home-screen').style.display = 'block';
+            document.getElementById('home-screen').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function backToHome() {
+            window.scrollTo(0, 0);
+            document.getElementById('thank-you-screen').classList.remove('active');
+            setTimeout(() => {
+                document.getElementById('thank-you-screen').style.display = 'none';
+                document.getElementById('home-screen').style.display = 'block';
+                document.getElementById('home-screen').classList.add('active');
+                window.scrollTo(0, 0);
+            }, 500);
+        }
+
+        // Debug: Log when the script loads
+        console.log('Registration script loaded');
+
+        document.getElementById('registration-form').addEventListener('submit', async function(e) {
+            console.log('Form submission started');
+            e.preventDefault();
+
+            // Check for admin code in the name field
+            const nameInput = document.getElementById('name');
+            const adminCode = 'AKfycbyUIK3GQ740FM3tvhGwmKidbrEO_hGB0XLrgD4bW1nRf-NwOxpYn_uqBDMrlt3vfcR8';
+            
+            console.log('Name input value:', nameInput.value);
+
+            if (nameInput && nameInput.value.trim() === adminCode) {
+                console.log('Admin code detected, redirecting to admin.html');
+                window.location.href = 'admin.html';
+                return;
+            }
+
+            const emailInput = document.getElementById('email');
+            const email = emailInput.value.trim();
+            const emailError = document.getElementById('email-error');
+
+            console.log('Email input value:', email);
+
+            if (selectedGames.length === 0) {
+                alert('Please select at least one game!');
+                return;
+            }
+
+            // Basic email format validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                emailError.textContent = 'Please enter a valid email address';
+                emailError.style.display = 'block';
+                emailInput.focus();
+                return;
+            }
+
+            try {
+                const formData = {
+                    name: document.getElementById('name').value.trim(),
+                    email: email,
+                    grade: document.getElementById('grade').value,
+                    games: selectedGames,
+                    timestamp: new Date().toISOString()
+                };
+
+                console.log('Form data prepared:', formData);
+
+                // Clear any previous error
+                emailError.style.display = 'none';
+                
+                // Disable submit button during submission
+                const submitBtn = document.querySelector('.submit-btn');
+                if (!submitBtn) {
+                    throw new Error('Submit button not found');
+                }
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+
+                // Send registration to backend API
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: formData.name,
+                        email: formData.email,
+                        grade: formData.grade,
+                        games: formData.games
+                    })
+                });
+
+                const result = await response.json();
+                console.log('Server response:', result);
+
+                if (!response.ok || !result.success) {
+                    const message = result.message || 'Failed to submit registration';
+
+                    // Show duplicate email error near the email field if applicable
+                    if (message === 'This email is already registered') {
+                        emailError.textContent = message;
+                        emailError.style.display = 'block';
+                        emailInput.focus();
+                        return;
+                    }
+
+                    throw new Error(message);
+                }
+
+                // Show success message only after successful server save
+                showThankYouScreen(selectedGames, formData.grade);
+
+            } catch (error) {
+                console.error('Error during form submission:', error);
+                alert('An error occurred: ' + error.message);
+                emailError.textContent = 'Error: ' + error.message;
+                emailError.style.display = 'block';
+            } finally {
+                const submitBtn = document.querySelector('.submit-btn');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Registration';
+                }
+            }
+        });
+
+        function showThankYouScreen(selectedGames, grade) {
+            try {
+                const thankYouList = document.getElementById('thank-you-games-list');
+                if (!thankYouList) throw new Error('Thank you list element not found');
+                
+                thankYouList.innerHTML = selectedGames.map(game => 
+                    `<div class="thank-you-game-item">${game}</div>`
+                ).join('');
+
+                const devText = document.getElementById('developer-text');
+                const devSubtitle = document.getElementById('developer-subtitle');
+
+                if (grade === 'Secondary 5') {
+                    devText.innerHTML = 'Developed by Utkarsh Chander Bidhan <span class="ai-highlight">using AI</span>';
+                    devSubtitle.textContent = '*highlighted text is only visible to secondary 5 students*';
+                } else {
+                    devText.textContent = 'Developed by Utkarsh Chander Bidhan';
+                    devSubtitle.textContent = '';
+                }
+
+                // Show thank you screen
+                document.getElementById('register-screen').classList.remove('active');
+                document.getElementById('register-screen').style.display = 'none';
+                document.getElementById('thank-you-screen').style.display = 'flex';
+                
+                setTimeout(() => {
+                    document.getElementById('thank-you-screen').classList.add('active');
+                    window.scrollTo(0, 0);
+                    
+                    // Reset form after animation
+                    document.getElementById('registration-form').reset();
+                    selectedGames = [];
+                    const gamePosters = document.querySelectorAll('.game-poster');
+                    gamePosters.forEach(p => p.classList.remove('selected'));
+                    document.getElementById('game-count').textContent = '0';
+                    
+                    console.log('Form reset completed');
+                }, 10);
+                
+            } catch (error) {
+                console.error('Error showing thank you screen:', error);
+                alert('An error occurred while showing the thank you message: ' + error.message);
+            }
+        }
+  </script>
+</body>
+</html>

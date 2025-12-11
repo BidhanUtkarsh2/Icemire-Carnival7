@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - View Registrations</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0E2148;
+            --purple: #483AA0;
+            --lavender: #7965C1;
+            --gold: #E3D095;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--navy);
+            color: #fff;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--gold);
+            margin-bottom: 30px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(72, 58, 160, 0.2) 0%, rgba(121, 101, 193, 0.1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: rgba(72, 58, 160, 0.3);
+            padding: 15px;
+            text-align: left;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .games-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .game-badge {
+            background: rgba(227, 208, 149, 0.2);
+            border: 1px solid var(--gold);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--gold);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6b6b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, var(--purple) 0%, var(--lavender) 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn:hover {
+            opacity: 0.9;
+        }
+
+        .delete-btn {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+            color: #ff6b6b;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff6b6b;
+        }
+
+        .section-title {
+            color: var(--gold);
+            font-size: 1.5rem;
+            margin-top: 60px;
+            margin-bottom: 20px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .game-stats-table {
+            margin-top: 20px;
+        }
+
+        .game-stats-table th {
+            width: 70%;
+        }
+
+        .game-stats-table th:last-child {
+            width: 30%;
+            text-align: center;
+        }
+
+        .game-stats-table td:last-child {
+            text-align: center;
+            font-weight: 600;
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Registration Admin Panel</h1>
+        
+        <button class="refresh-btn" onclick="loadRegistrations()">🔄 Refresh</button>
+        
+        <div id="error-message"></div>
+        
+        <div id="stats" class="stats" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-number" id="total-registrations">0</div>
+                <div class="stat-label">Total Registrations</div>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">Loading registrations...</div>
+        
+        <div id="registrations-table" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Grade</th>
+                        <th>Games</th>
+                        <th>Date & Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="registrations-tbody">
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="section-title" id="game-stats-title" style="display: none;">🎮 Game Registration Statistics</h2>
+        
+        <div id="game-stats-table" style="display: none;">
+            <table class="game-stats-table">
+                <thead>
+                    <tr>
+                        <th>Game Name</th>
+                        <th>Number of Registrations</th>
+                    </tr>
+                </thead>
+                <tbody id="game-stats-tbody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadRegistrations() {
+            const loading = document.getElementById('loading');
+            const table = document.getElementById('registrations-table');
+            const errorDiv = document.getElementById('error-message');
+            const stats = document.getElementById('stats');
+            
+            loading.style.display = 'block';
+            table.style.display = 'none';
+            errorDiv.innerHTML = '';
+            stats.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/registrations');
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Failed to load registrations');
+                }
+
+                const registrations = result.registrations || [];
+                
+                // Update stats
+                document.getElementById('total-registrations').textContent = registrations.length;
+                stats.style.display = 'grid';
+
+                // Populate table
+                const tbody = document.getElementById('registrations-tbody');
+                tbody.innerHTML = '';
+
+                if (registrations.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">No registrations yet.</td></tr>';
+                } else {
+                    registrations.forEach(reg => {
+                        const row = document.createElement('tr');
+                        const date = new Date(reg.timestamp).toLocaleString();
+                        const games = Array.isArray(reg.games) ? reg.games : JSON.parse(reg.games || '[]');
+                        
+                        row.innerHTML = `
+                            <td>${reg.id}</td>
+                            <td>${reg.name}</td>
+                            <td>${reg.email}</td>
+                            <td>${reg.grade}</td>
+                            <td>
+                                <div class="games-list">
+                                    ${games.map(game => `<span class="game-badge">${game}</span>`).join('')}
+                                </div>
+                            </td>
+                            <td>${date}</td>
+                            <td>
+                                <button class="delete-btn" data-id="${reg.id}" data-name="${reg.name.replace(/"/g, '&quot;')}">Delete</button>
+                            </td>
+                        `;
+                        
+                        // Add event listener to delete button
+                        const deleteBtn = row.querySelector('.delete-btn');
+                        deleteBtn.addEventListener('click', function() {
+                            const regId = parseInt(this.getAttribute('data-id'));
+                            const regName = this.getAttribute('data-name');
+                            deleteRegistration(regId, regName);
+                        });
+                        
+                        tbody.appendChild(row);
+                    });
+                }
+
+                loading.style.display = 'none';
+                table.style.display = 'block';
+
+                // Load game statistics
+                loadGameStats();
+
+            } catch (error) {
+                console.error('Error loading registrations:', error);
+                loading.style.display = 'none';
+                errorDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function loadGameStats() {
+            try {
+                const response = await fetch('/api/game-stats');
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Failed to load game statistics');
+                }
+
+                const gameStats = result.gameStats || [];
+                const statsTitle = document.getElementById('game-stats-title');
+                const statsTable = document.getElementById('game-stats-table');
+                const statsTbody = document.getElementById('game-stats-tbody');
+
+                if (gameStats.length === 0) {
+                    statsTitle.style.display = 'none';
+                    statsTable.style.display = 'none';
+                    return;
+                }
+
+                statsTitle.style.display = 'block';
+                statsTable.style.display = 'block';
+                statsTbody.innerHTML = '';
+
+                gameStats.forEach(stat => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${stat.game}</td>
+                        <td>${stat.count}</td>
+                    `;
+                    statsTbody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error('Error loading game statistics:', error);
+            }
+        }
+
+        async function deleteRegistration(id, name) {
+            if (!id || !name) {
+                alert('Error: Invalid registration data');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete the registration for "${name}"?\n\nThis action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                console.log('Deleting registration:', id);
+                const response = await fetch(`/api/registrations/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Non-JSON response:', text);
+                    throw new Error('Server returned an error page. Make sure the server is running and the API endpoint exists.');
+                }
+
+                const result = await response.json();
+                console.log('Delete response:', result);
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Failed to delete registration');
+                }
+
+                alert('Registration deleted successfully!');
+                // Reload registrations and game stats
+                loadRegistrations();
+
+            } catch (error) {
+                console.error('Error deleting registration:', error);
+                alert('Failed to delete registration: ' + error.message);
+            }
+        }
+
+        // Load registrations on page load
+        loadRegistrations();
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadRegistrations, 30000);
+    </script>
+</body>
+</html>
+
